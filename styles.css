@@ -1,0 +1,233 @@
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800&display=swap');
+
+* {
+  font-family: "Sarabun", cursive;
+}
+
+:root {
+  --bg: #eef2f6;
+  --card: #fff;
+  --ink: #0f172a;
+  --mute: #64748b;
+  --line: #c7d0db;
+  --pri: #1e3a5f;
+  --priInk: #fff;
+  --ok: #047857;
+  --bad: #b91c1c;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px)
+}
+
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1520;
+    --card: #17222f;
+    --ink: #e6ebf1;
+    --mute: #93a1b3;
+    --line: #33425a;
+    --pri: #6ea0d8;
+    --priInk: #0d1520;
+    --ok: #34d399;
+    --bad: #f87171
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d1520;
+  --card: #17222f;
+  --ink: #e6ebf1;
+  --mute: #93a1b3;
+  --line: #33425a;
+  --pri: #6ea0d8;
+  --priInk: #0d1520;
+  --ok: #34d399;
+  --bad: #f87171
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px)
+}
+
+* {
+  box-sizing: border-box
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Sarabun', 'Noto Sans Thai', Tahoma, sans-serif;
+  font-size: 16px;
+  line-height: 1.55
+}
+
+.wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px
+}
+
+h1 {
+  font-size: 22px;
+  margin: 0 0 4px
+}
+
+h2 {
+  font-size: 17px;
+  margin: 0 0 10px
+}
+
+.mute {
+  color: var(--mute);
+  font-size: 14px
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  color: var(--mute);
+  margin: 12px 0 4px
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px
+}
+
+textarea {
+  min-height: 220px;
+  resize: vertical
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap
+}
+
+.row>div {
+  flex: 1 1 120px
+}
+
+button {
+  font: inherit;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--pri);
+  background: var(--card);
+  color: var(--pri);
+  cursor: pointer
+}
+
+button.main {
+  background: var(--pri);
+  color: var(--priInk)
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--pri);
+  outline-offset: 2px
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px
+}
+
+#msg {
+  margin-top: 10px;
+  text-align: center;
+  min-height: 24px;
+  color: var(--ok)
+}
+
+#msg.err {
+  color: var(--bad)
+}
+
+.item {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-top: 1px solid var(--line)
+}
+
+.item:first-child {
+  border-top: 0
+}
+
+.i-main {
+  flex: 1 1 240px
+}
+
+.i-ctl {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center
+}
+
+.i-ctl select {
+  width: auto;
+  min-height: 40px
+}
+
+.del {
+  min-height: 40px;
+  padding: 0 14px;
+  color: var(--bad);
+  border-color: var(--bad)
+}
+
+.chip {
+  display: inline-block;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 12px;
+  margin: 0 6px 6px 0;
+  font-size: 14px
+}
+
+.chip.full {
+  border-color: var(--ok);
+  color: var(--ok)
+}
+
+#pv {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px
+}
+
+#scaler {
+  width: 794px;
+  transform-origin: top left
+}
