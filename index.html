@@ -9,6 +9,7 @@
     <script src="sub.js" defer></script>
     <script src="tpl.js" defer></script>
     <script src="index.js" defer></script>
+    <script src="myku.js" defer></script>
 </head>
 
 <body>
@@ -17,6 +18,18 @@
             <h1>ใบตรวจหน่วยกิต(ของเถื่อน เน้น!! "ของเถื่อน100%")</h1>
             <label for="name">ชื่อ-สกุล</label><input id="name" autocomplete="name">
             <label for="sid">รหัสนิสิต</label><input id="sid" inputmode="numeric">
+            <div class="myku">
+                <h2>ดึงเกรดจาก MyKU เอง ไม่ต้องกรอก</h2>
+                <ol>
+                    <li>ลากปุ่มนี้ไปวางที่แถบ Bookmark (Ctrl+Shift+B ถ้าไม่เห็นแถบ):
+                        <a id="mykuBm" class="bm" href="#">ดึงเกรด MyKU</a></li>
+                    <li>เข้า <a href="https://my.ku.th/myku/" target="_blank" rel="noopener">my.ku.th</a> แล้ว login ตามปกติ</li>
+                    <li>อยู่หน้า MyKU แล้วกด Bookmark "ดึงเกรด MyKU" เกรดทุกเทอมจะเด้งมาหน้านี้ ปี/เทอมใส่ให้เอง</li>
+                </ol>
+                <div class="mute">รหัสผ่านกับ token อยู่แค่ในเบราว์เซอร์ตัวเองบน my.ku.th เว็บนี้ไม่ได้รับ ไม่ได้เก็บ</div>
+                <div class="mute">ลากไม่ได้ (มือถือ)? <button type="button" id="mykuCopy" class="small">copy โค้ด bookmark</button> แล้วสร้าง bookmark ใหม่ เอาโค้ดไปวางเป็น URL</div>
+                <div id="mykumsg" class="mute" role="status"></div>
+            </div>
             <div class="row">
                 <div><label for="year">ปี</label><select id="year">
                         <option>1</option>

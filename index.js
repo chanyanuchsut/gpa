@@ -61,6 +61,7 @@ const safeGrp=c=>{try{return grpOf(c)}catch(e){return null}};
 function msg(t,err){const m=$('msg');m.textContent=t;m.className=err?'err':''}
 
 function check(){
+  if(/^\s*MYKU:/.test($('paste').value)){mykuFromText($('paste').value);return}   // โค้ดที่ copy มาจาก bookmarklet MyKU
   let found=parse($('paste').value);
   if(found.some(p=>!complete(p))){const alt=parseLines($('paste').value);if(alt.length&&alt.every(complete))found=alt}
   if(!found.length){msg('ขาดรหัสวิชา',1);return}
@@ -71,8 +72,18 @@ function check(){
       [p.cr==null&&'หน่วยกิต',!p.th&&'ชื่อวิชา',!p.grade&&'เกรด'].filter(Boolean).join(', ')+')').join(' / '),1);
     return;
   }
-  const year=+$('year').value,term=$('term').value;let add=0;const dupList=[],nfList=[],badYear=[],replaced=[];
+  const year=+$('year').value,term=$('term').value;
+  reportAdd(addItems(found.map(p=>Object.assign({},p,{year,term}))));
+  $('paste').value='';refresh();
+}
+// เพิ่มรายวิชา (แต่ละตัวมี year/term ของตัวเอง) ใช้ทั้งตอนวางเองและตอนดึงจาก MyKU
+function addItems(found){
+  let add=0;const dupList=[],nfList=[],badYear=[],replaced=[],batch=new Set();
+  found=found.slice().sort((a,b)=>ordOf(a.year,a.term)-ordOf(b.year,b.term));   // เรียงตามเวลา ตัวที่เรียนซ้ำทีหลังจะได้แทนตัวเก่า
+  const skipP=[];
   found.forEach(p=>{
+    if(p.grade==='P'){skipP.push(p.code);return}   // เกรด P ไม่เอามาใส่
+    const year=p.year,term=p.term;
     //วิชาซ้ำ
     const same=r=>r.code===p.code||(p.alt&&r.code===p.alt)||(r.alt&&r.alt===p.code);
     const olds=rows.filter(same);
@@ -85,15 +96,19 @@ function check(){
       if(now<latest){badYear.push(p.code);return}
       inherit=olds[olds.length-1];
       rows=rows.filter(r=>!olds.includes(r));   // ลบตัวเดิมทิ้ง แล้วใส่ตัวใหม่แทน
-      replaced.push(p.code);
+      const inBatch=olds.filter(r=>batch.has(r.id)).length;   // ตัวเดิมที่เพิ่งเพิ่มในรอบนี้ (เช่น F ที่ดึงมาจาก MyKU พร้อมกัน) ไม่นับซ้ำ
+      add-=inBatch;if(olds.length>inBatch)replaced.push(p.code);
     }
     let g=findGroup(p);
     if(inherit&&!isNF({group:inherit.group}))g=inherit.group;   // คงหมวดที่เลือกไว้เดิม
-    rows.push({id:uid(),code:p.code,alt:p.alt||'',cr:p.cr,th:p.th,en:p.en||'',grade:p.grade,year,term,group:g});
-    add++;if(isNF({group:g}))nfList.push(p.code);
+    const id=uid();batch.add(id);
+    rows.push({id,code:p.code,alt:p.alt||'',cr:p.cr,th:p.th,en:p.en||'',grade:p.grade,year,term,group:g});
+    add++;if(isNF({group:g})&&!nfList.includes(p.code))nfList.push(p.code);
   });
-  msg((add?'เพิ่ม '+add+' วิชา':'ไม่ได้เพิ่มวิชา')+(replaced.length?' (แทนที่ตัวเดิม '+replaced.join(', ')+')':'')+(dupList.length?' '+dupList.join(', ')+' วิชาซ้ำ':'')+(badYear.length?' | ปีการศึกษา วิชา '+badYear.join(', ')+' ไม่ถูกต้อง':'')+(nfList.length?' | หาหมวดไม่เจอเช็คหมวดเอง '+nfList.length+' รายการ: '+nfList.join(', ')+' หาเจอแล้วเลือกหมวดเอง':''),(nfList.length||dupList.length||badYear.length)?1:0);
-  $('paste').value='';refresh();
+  return {add,dupList,nfList,badYear,replaced,skipP};
+}
+function reportAdd({add,dupList,nfList,badYear,replaced,skipP},pre){
+  msg((pre||'')+(add?'เพิ่ม '+add+' วิชา':'ไม่ได้เพิ่มวิชา')+(replaced.length?' (แทนที่ตัวเดิม '+replaced.join(', ')+')':'')+(dupList.length?' '+dupList.join(', ')+' วิชาซ้ำ':'')+(badYear.length?' | ปีการศึกษา วิชา '+badYear.join(', ')+' ไม่ถูกต้อง':'')+(nfList.length?' | หาหมวดไม่เจอเช็คหมวดเอง '+nfList.length+' รายการ: '+nfList.join(', ')+' หาเจอแล้วเลือกหมวดเอง':'')+(skipP.length?' | ข้ามวิชาเกรด P '+skipP.length+' วิชา: '+skipP.join(', '):''),(nfList.length||dupList.length||badYear.length)?1:0);
 }
 function upd(id,k,v){const r=rows.find(x=>x.id===id);if(r){r[k]=(k==='year')?+v:v;refresh()}}
 function del(id){rows=rows.filter(x=>x.id!==id);refresh()}
