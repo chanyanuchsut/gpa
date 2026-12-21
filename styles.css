@@ -231,3 +231,105 @@ textarea:focus-visible {
   width: 794px;
   transform-origin: top left
 }
+.myku {
+  margin: 14px 0 4px;
+  padding: 12px 14px;
+  border: 1px dashed var(--pri);
+  border-radius: 8px
+}
+
+.myku ol {
+  margin: 6px 0 8px;
+  padding-left: 22px
+}
+
+.myku li {
+  margin: 4px 0
+}
+
+a.bm {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--pri);
+  color: var(--priInk);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: grab
+}
+
+button.small {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 14px
+}
+
+#mykumsg {
+  margin-top: 6px;
+  color: var(--ok)
+}
+
+.sec {
+  margin: 16px 0 2px;
+  padding: 6px 12px;
+  border-left: 4px solid var(--pri);
+  font-weight: 700
+}
+
+.sec.bad {
+  border-color: var(--bad);
+  color: var(--bad)
+}
+
+.sec .sub {
+  display: block;
+  font-weight: 400;
+  font-size: 14px
+}
+
+.sec+.item {
+  border-top: 0
+}
+
+.loc {
+  min-height: 40px;
+  padding: 0 14px
+}
+
+.fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .3)
+}
+
+.flash {
+  position: absolute;
+  pointer-events: none;
+  border: 2px solid #f59e0b;
+  background: rgba(245, 158, 11, .25);
+  border-radius: 3px;
+  animation: flash 2.6s ease-out forwards
+}
+
+@keyframes flash {
+  0%, 60% { opacity: 1 }
+  100% { opacity: 0 }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash { animation: none }
+}
+
+.wrap {
+  padding-bottom: 80px
+}
+
+.item.nf {
+  background: rgba(220, 38, 38, .1);
+  border-color: var(--bad);
+  padding-left: 10px;
+  padding-right: 10px;
+  border-radius: 6px
+}
