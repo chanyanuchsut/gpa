@@ -156,13 +156,18 @@ function renderList(){
   const {eff,used,over,strad}=alloc();
   $('prog').innerHTML=Object.keys(MAX).map(k=>`<span class="chip${(used[k]||0)>=MAX[k]?' full':''}">${esc(lbl(k))} ${used[k]||0}/${MAX[k]}</span>`).join('')
     +`<span class="chip${(used.free||0)>=FREE_MIN?' full':''}">เลือกเสรี ${used.free||0}/${FREE_MIN}</span>`;
-  const nfN=rows.filter(isNF).length;
-  const warn=nfN?`<div style="color:#c0392b;font-weight:600;margin:6px 0">มีวิชาหารหัสไม่เจอ ${nfN} วิชา ไปหาเช็คเอาเองเด้อ กรอกผิดป่่าว</div>`:'';
-  $('list').innerHTML=rows.length?warn+rows.map(r=>`<div class="item"${isNF(r)?' style="border-color:#c0392b;background:#fdecea"':''}><div class="i-main"><b>${esc(r.code)}</b>${r.alt?' <span class="mute">('+esc(r.alt)+')</span>':''} ${esc(r.th)}<div class="mute">${esc(r.en)} | ${r.cr==null?'-':r.cr} หน่วยกิต | เกรด ${esc(r.grade||'-')}</div>${isNF(r)?'<div style="color:#c0392b">หาไม่เจอ เลือกหมวดเอง ถ้าขยันจะเพิ่มให้</div>':''}${strad[r.id]&&over[eff[r.id]]&&eff[r.id]===r.group?'<div style="color:var(--ok)">'+overText(over[eff[r.id]])+'</div>':''}${eff[r.id]!==r.group?'<div style="color:var(--ok)">เกินกำหนดของกลุ่ม ย้ายไปอยู่'+(eff[r.id]==='gx'?'ศึกษาทั่วไป':'วิชาเลือกเสรี')+'</div>':''}</div>
-  <div class="i-ctl"><select aria-label="กลุ่ม" onchange="upd('${r.id}','group',this.value)">${gopts(r.group)}</select>
-  <select aria-label="ปี" onchange="upd('${r.id}','year',this.value)">${sopts([1,2,3,4],r.year)}</select>
-  <select aria-label="เทอม" onchange="upd('${r.id}','term',this.value)">${sopts(['ต้น','ปลาย','ฤดูร้อน'],r.term)}</select>
-  <button class="del" onclick="del('${r.id}')">ลบ</button></div></div>`).join(''):'<p class="mute">ยังไม่มีรายวิชา วางข้อมูลด้านบนแล้วกด ตรวจ</p>';
+  // วิชารอแก้ไข (หาหมวดไม่เจอ) ขึ้นบนสุด เลือกหมวดแล้วจะย้ายลงไปกลุ่มล่างเอง
+  const nf=rows.filter(isNF),ok=rows.filter(r=>!isNF(r));
+  const it=r=>`<div class="item${isNF(r)?' nf':''}"><div class="i-main"><b>${esc(r.code)}</b>${r.alt?' <span class="mute">('+esc(r.alt)+')</span>':''} ${esc(r.th)}<div class="mute">${esc(r.en)} | ${r.cr==null?'-':r.cr} หน่วยกิต | เกรด ${esc(r.grade||'-')}</div>${isNF(r)?'<div style="color:#c0392b">หาไม่เจอ เลือกหมวดเอง ถ้าขยันจะเพิ่มให้</div>':''}${strad[r.id]&&over[eff[r.id]]&&eff[r.id]===r.group?'<div style="color:var(--ok)">'+overText(over[eff[r.id]])+'</div>':''}${eff[r.id]!==r.group?'<div style="color:var(--ok)">เกินกำหนดของกลุ่ม ย้ายไปอยู่'+(eff[r.id]==='gx'?'ศึกษาทั่วไป':'วิชาเลือกเสรี')+'</div>':''}</div>
+  <div class="i-ctl"><select aria-label="กลุ่ม" onchange="upd('${r.id}','group',this.value)">${gopts(r.group)}</select>
+  <select aria-label="ปี" onchange="upd('${r.id}','year',this.value)">${sopts([1,2,3,4],r.year)}</select>
+  <select aria-label="เทอม" onchange="upd('${r.id}','term',this.value)">${sopts(['ต้น','ปลาย','ฤดูร้อน'],r.term)}</select>
+  <button class="loc" onclick="locate('${r.id}')">ดูในเอกสาร</button>
+  <button class="del" onclick="del('${r.id}')">ลบ</button></div></div>`;
+  $('list').innerHTML=rows.length?
+    (nf.length?`<div class="sec bad">วิชารอแก้ไข ${nf.length} วิชา <span class="sub">หารหัสไม่เจอ ไปเช็คเอาเองเด้อ กรอกผิดป่าว เลือกหมวดแล้วจะย้ายลงไปเอง</span></div>`+nf.map(it).join(''):'')
+    +(ok.length?`<div class="sec">จัดหมวดแล้ว ${ok.length} วิชา</div>`+ok.map(it).join(''):'')
+    :'<p class="mute">ยังไม่มีรายวิชา วางข้อมูลด้านบนแล้วกด ตรวจ</p>';
 }
 
 const S=3,PW=595.32,PH=841.92;
@@ -243,10 +248,12 @@ function drawRow(c,pi,y,code,name,cr,r,printed,cx){
   if(red)c.fillStyle='#000';
 }
 
-let docCanvases=[];
+let docCanvases=[],docPos={};   // docPos[id]={pg,y} ตำแหน่งแถวของวิชาในเอกสาร (pt)
 function renderDoc(forPdf){
   if(!imgsReady)return;
   HL=!forPdf;
+  const mark=(r,pg,y)=>{if(!forPdf)docPos[r.id]={pg,y}};
+  if(!forPdf)docPos={};
   const {eff,used,over}=alloc();
   const pick=r=>safeGrp(r.code)===r.group?r.code:(r.alt&&safeGrp(r.alt)===r.group?r.alt:r.code);
   const pages=IMGS.map(im=>newPage(im));
@@ -267,7 +274,7 @@ function renderDoc(forPdf){
         c.fillStyle='#fff';c.fillRect(X0+1.2,p.y[0]+1.2,CODE_END[L.pg]-X0-2.4,p.y[1]-p.y[0]-2.4);c.fillStyle='#000';
         txt(c,pick(r),X0+5,(p.y[0]+p.y[1])/2+3.6,10,'left',CODE_END[L.pg]-X0-7);
       }
-      drawRow(c,L.pg,p.y,null,null,null,r,true,L.cx);
+      drawRow(c,L.pg,p.y,null,null,null,r,true,L.cx);mark(r,L.pg,p.y[0]);
     });
     let slots=L.slots;
     if(g==='free'&&items.length>slots.length){ // เลือกเสรีเกินช่อง: ต่อแถวเพิ่มใต้ตารางเดิม ส่วนอื่นคงเดิม
@@ -287,7 +294,7 @@ function renderDoc(forPdf){
       slots=slots.concat(ext);
     }
     items.forEach((r,i)=>{
-      if(i<slots.length)drawRow(c,L.pg,slots[i],pick(r),r.th,r.cr,r,false,L.cx);
+      if(i<slots.length){drawRow(c,L.pg,slots[i],pick(r),r.th,r.cr,r,false,L.cx);mark(r,L.pg,slots[i][0])}
       else overflow.push(r);
     });
   });
@@ -337,7 +344,7 @@ function renderDoc(forPdf){
     txt(c,'ระดับคะแนน',(CX[9]+CX[10])/2,top+hh/2+3,6.5,'center',CX[10]-CX[9]-2);
     part.forEach((r,i)=>{
       const y0=top+hh+i*rh;
-      drawRow(c,1,[y0,y0+rh],pick(r),r.th+' ('+lbl(eff[r.id])+')',r.cr,r,false);
+      drawRow(c,1,[y0,y0+rh],pick(r),r.th+' ('+lbl(eff[r.id])+')',r.cr,r,false);mark(r,pages.length,y0);
     });
     pages.push(pg);
   }
@@ -410,4 +417,26 @@ $('clear').onclick=()=>{
 $('go').onclick=check;$('pdf').onclick=makePDF;
 ['name','sid'].forEach(id=>$(id).addEventListener('input',()=>{renderDoc();save()}));
 if(document.fonts&&document.fonts.load)document.fonts.load('10px Sarabun').then(()=>renderDoc()).catch(()=>{});
+// เลื่อนไปหาเอกสาร
+const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+function scrollToEl(el){el.scrollIntoView({behavior:smooth(),block:'start'})}
+// เลื่อนไปที่แถวของวิชานั้นในเอกสาร แล้วกระพริบให้เห็น
+function locate(id){
+  const p=docPos[id],cv=p&&docCanvases[p.pg];
+  if(!cv){scrollToEl($('doc'));return}
+  const k=cv.getBoundingClientRect().height/PH,top=cv.offsetTop+p.y*k;
+  window.scrollTo({top:Math.max(0,cv.getBoundingClientRect().top+scrollY+p.y*k-innerHeight/3),behavior:smooth()});
+  const f=document.createElement('div');f.className='flash';
+  f.style.cssText=`top:${top}px;left:${cv.offsetLeft+X0*k}px;width:${(CX[10]-X0)*k}px;height:${RH*k}px`;
+  $('doc').appendChild(f);setTimeout(()=>f.remove(),2600);
+}
+// ปุ่มลอย: ยังไม่ถึงเอกสาร = ไปเอกสาร, อยู่ที่เอกสารแล้ว = กลับไปแก้รายวิชา
+const atDoc=()=>$('doc').getBoundingClientRect().top<innerHeight*0.5;
+function fabState(){$('fab').textContent=atDoc()?'กลับไปแก้รายวิชา ↑':'ไปดูเอกสาร ↓'}
+$('fab').onclick=()=>{
+  if(atDoc()){const n=document.querySelector('#list .sec.bad');scrollToEl(n||$('listCard'))}
+  else scrollToEl($('docCard'));
+};
+addEventListener('scroll',fabState,{passive:true});addEventListener('resize',fabState);
 load();refresh();
+fabState();
