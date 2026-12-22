@@ -4,7 +4,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const uid=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 const GP={A:4,'B+':3.5,B:3,'C+':2.5,C:2,'D+':1.5,D:1,F:0};
-const PASS=/^(A|B\+|B|C\+|C|D\+|D|S|P)$/;
+const PASS=/^(A|B\+|B|C\+|C|D\+|D|F|S|P)$/;
 const HEAD=['ปี 1 / ต้น','ปี 1 / ปลาย','ปี 2 / ต้น','ปี 2 / ปลาย','ปี 3 / ต้น','ปี 3 / ปลาย','ปี 4 / ต้น','ปี 4 / ปลาย',''];
 
 const colOf=(y,t)=>t==='ต้น'?(y-1)*2:t==='ปลาย'?(y-1)*2+1:(y<4?y*2:8);
@@ -152,21 +152,26 @@ const overText=o=>'เกินมา '+o.x+' หน่วยกิต'+[o.toGx&
 //เพิ่มแล้ว
 const gopts=cur=>ALLG.map(g=>`<option value="${g.id}"${g.id===cur?' selected':''}>${esc(g.l)}</option>`).join('');
 const sopts=(arr,cur)=>arr.map(v=>`<option${v==cur?' selected':''}>${v}</option>`).join('');
+let doneOpen=false;  
 function renderList(){
   const {eff,used,over,strad}=alloc();
   $('prog').innerHTML=Object.keys(MAX).map(k=>`<span class="chip${(used[k]||0)>=MAX[k]?' full':''}">${esc(lbl(k))} ${used[k]||0}/${MAX[k]}</span>`).join('')
     +`<span class="chip${(used.free||0)>=FREE_MIN?' full':''}">เลือกเสรี ${used.free||0}/${FREE_MIN}</span>`;
   // วิชารอแก้ไข (หาหมวดไม่เจอ) ขึ้นบนสุด เลือกหมวดแล้วจะย้ายลงไปกลุ่มล่างเอง
   const nf=rows.filter(isNF),ok=rows.filter(r=>!isNF(r));
-  const it=r=>`<div class="item${isNF(r)?' nf':''}"><div class="i-main"><b>${esc(r.code)}</b>${r.alt?' <span class="mute">('+esc(r.alt)+')</span>':''} ${esc(r.th)}<div class="mute">${esc(r.en)} | ${r.cr==null?'-':r.cr} หน่วยกิต | เกรด ${esc(r.grade||'-')}</div>${isNF(r)?'<div style="color:#c0392b">หาไม่เจอ เลือกหมวดเอง ถ้าขยันจะเพิ่มให้</div>':''}${strad[r.id]&&over[eff[r.id]]&&eff[r.id]===r.group?'<div style="color:var(--ok)">'+overText(over[eff[r.id]])+'</div>':''}${eff[r.id]!==r.group?'<div style="color:var(--ok)">เกินกำหนดของกลุ่ม ย้ายไปอยู่'+(eff[r.id]==='gx'?'ศึกษาทั่วไป':'วิชาเลือกเสรี')+'</div>':''}</div>
-  <div class="i-ctl"><select aria-label="กลุ่ม" onchange="upd('${r.id}','group',this.value)">${gopts(r.group)}</select>
-  <select aria-label="ปี" onchange="upd('${r.id}','year',this.value)">${sopts([1,2,3,4],r.year)}</select>
-  <select aria-label="เทอม" onchange="upd('${r.id}','term',this.value)">${sopts(['ต้น','ปลาย','ฤดูร้อน'],r.term)}</select>
+  const it=r=>`<div class="item${isNF(r)?' nf':''}"><div class="i-main"><b>${esc(r.code)}</b>${r.alt?' <span class="mute">('+esc(r.alt)+')</span>':''} ${esc(r.th)}<div class="mute">${esc(r.en)} | ${r.cr==null?'-':r.cr} หน่วยกิต | เกรด ${esc(r.grade||'-')}</div>${isNF(r)?'<div style="color:#c0392b">หาไม่เจอ เลือกหมวดเอง ถ้าขยันจะเพิ่มให้</div>':''}${strad[r.id]&&over[eff[r.id]]&&eff[r.id]===r.group?'<div style="color:var(--ok)">'+overText(over[eff[r.id]])+'</div>':''}${eff[r.id]!==r.group?'<div style="color:var(--ok)">เกินกำหนดของกลุ่ม ย้ายไปอยู่'+(eff[r.id]==='gx'?'ศึกษาทั่วไป':'วิชาเลือกเสรี')+'</div>':''}</div>
+
+  <div class="i-ctl"><select aria-label="กลุ่ม" onchange="upd('${r.id}','group',this.value)">${gopts(r.group)}</select>
+
+  <select aria-label="ปี" onchange="upd('${r.id}','year',this.value)">${sopts([1,2,3,4],r.year)}</select>
+
+  <select aria-label="เทอม" onchange="upd('${r.id}','term',this.value)">${sopts(['ต้น','ปลาย','ฤดูร้อน'],r.term)}</select>
+
   <button class="loc" onclick="locate('${r.id}')">ดูในเอกสาร</button>
   <button class="del" onclick="del('${r.id}')">ลบ</button></div></div>`;
   $('list').innerHTML=rows.length?
     (nf.length?`<div class="sec bad">วิชารอแก้ไข ${nf.length} วิชา <span class="sub">หารหัสไม่เจอ ไปเช็คเอาเองเด้อ กรอกผิดป่าว เลือกหมวดแล้วจะย้ายลงไปเอง</span></div>`+nf.map(it).join(''):'')
-    +(ok.length?`<div class="sec">จัดหมวดแล้ว ${ok.length} วิชา</div>`+ok.map(it).join(''):'')
+    +(ok.length?`<details class="done"${doneOpen?' open':''} ontoggle="doneOpen=this.open"><summary class="sec"><span>จัดหมวดแล้ว ${ok.length} วิชา</span><span class="tg"><b class="t-show">แสดง</b><b class="t-hide">ซ่อน</b><i class="tri"></i></span></summary>${ok.map(it).join('')}</details>`:'')
     :'<p class="mute">ยังไม่มีรายวิชา วางข้อมูลด้านบนแล้วกด ตรวจ</p>';
 }
 
@@ -248,7 +253,7 @@ function drawRow(c,pi,y,code,name,cr,r,printed,cx){
   if(red)c.fillStyle='#000';
 }
 
-let docCanvases=[],docPos={};   // docPos[id]={pg,y} ตำแหน่งแถวของวิชาในเอกสาร (pt)
+let docCanvases=[],docPos={};  
 function renderDoc(forPdf){
   if(!imgsReady)return;
   HL=!forPdf;
