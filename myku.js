@@ -92,7 +92,6 @@ function mykuFromHash(){
     try{await navigator.clipboard.writeText(mykuBookmarklet());mykuMsg('copy แล้ว สร้าง bookmark ใหม่แล้ววางเป็น URL')}
     catch(e){prompt('copy อันนี้ไปใส่เป็น URL ของ bookmark',mykuBookmarklet())}
   };
-  if(location.protocol==='file:')mykuMsg('เปิดไฟล์ตรง ๆ (file://) อยู่ กดบน MyKU แล้วจะ copy โค้ด MYKU: มาให้วางในช่องรายวิชาแทน');
   mykuFromHash();
   window.addEventListener('hashchange',mykuFromHash);
 })();
